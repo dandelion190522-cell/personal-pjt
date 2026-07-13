@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Splatoon 3 - 세상을 너만의 색으로 물들여봐!</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Bold Street Graffiti & Modern Text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Pretendard:wght@100..900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Trendy Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neonYellow: '#E6FF00',
+                        deepPurple: '#6000FF',
+                        darkCharcoal: '#121212',
+                        inkBlack: '#0a0a0a',
+                        cardGray: '#1e1e1e',
+                    },
+                    fontFamily: {
+                        title: ['Black Han Sans', 'sans-serif'],
+                        sans: ['Pretendard', 'Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s linear infinite',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'squish': 'squish 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(-1deg)' },
+                            '50%': { transform: 'translateY(-10px) rotate(1deg)' },
+                        },
+                        squish: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.15, 0.85)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar matching Splatoon theme */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121212;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6000FF;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E6FF00;
+        }
+
+        /* Diagonal geometric shapes for street styling */
+        .skew-bg-yellow {
+            transform: skewY(-3deg);
+        }
+        .skew-bg-purple {
+            transform: skewY(3deg);
+        }
+        .text-stroke-charcoal {
+            -webkit-text-stroke: 2px #121212;
+        }
+        .text-stroke-yellow {
+            -webkit-text-stroke: 1.5px #E6FF00;
+        }
+        
+        /* Particle effects & Splats container */
+        #splat-canvas-layer {
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 40;
+        }
+        
+        /* Custom cursor styling for a gaming vibe */
+        .custom-cursor {
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='6' fill='%23E6FF00' stroke='%23121212' stroke-width='2'/></svg>") 16 16, auto;
+        }
+
+        /* 잉크 마스크 효과 스타일 - 크로스 브라우저 마스크 지원 */
+        .dynamic-ink-splat {
+            background-color: currentColor;
+            -webkit-mask-size: contain;
+            mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            mix-blend-mode: screen; /* 어두운 배경에서 네온 색상이 쨍하게 뜨도록 조절 */
+        }
+    </style>
+</head>
+<body class="bg-darkCharcoal text-white font-sans overflow-x-hidden custom-cursor select-none">
+
+    <!-- Ambient global background splat layer -->
+    <div id="click-splat-overlay" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="sticky top-0 z-50 bg-inkBlack/90 backdrop-blur-md border-b-4 border-deepPurple py-4 px-6 md:px-12 transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <!-- Brand Logo / Identity -->
+            <a href="#" class="flex items-center gap-2 group">
+                <div class="bg-neonYellow text-darkCharcoal font-title px-3 py-1 rounded-md transform -rotate-3 group-hover:rotate-3 transition-transform text-lg md:text-2xl tracking-wider shadow-lg">
+                    SPLATOON <span class="text-deepPurple">3</span>
+                </div>
+            </a>
+
+            <!-- Menu Links (Desktop) -->
+            <div class="hidden md:flex items-center gap-8 font-semibold tracking-wide">
+                <a href="#intro" class="hover:text-neonYellow transition-colors flex items-center gap-1"><i class="fa-solid fa-star text-xs"></i> 인트로</a>
+                <a href="#rule" class="hover:text-neonYellow transition-colors flex items-center gap-1"><i class="fa-solid fa-gamepad text-xs"></i> 핵심 룰</a>
+                <a href="#action" class="hover:text-neonYellow transition-colors flex items-center gap-1"><i class="fa-solid fa-person-running text-xs"></i> 폼 체인지</a>
+                <a href="#fashion" class="hover:text-neonYellow transition-colors flex items-center gap-1"><i class="fa-solid fa-shirt text-xs"></i> 스트리트 기어</a>
+            </div>
+
+            <!-- CTA Action Button (Nav) -->
+            <div>
+                <a href="#cta" class="bg-deepPurple hover:bg-neonYellow hover:text-darkCharcoal text-white font-title px-4 py-2 rounded-lg border-2 border-white shadow-[4px_4px_0px_#fff] hover:shadow-[2px_2px_0px_#fff] transition-all transform hover:-translate-y-0.5 text-sm md:text-base">
+                    지금 참가하기!
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- INTRO SECTION (HERO) -->
+    <header id="intro" class="relative min-h-[90vh] flex flex-col justify-center items-center px-4 overflow-hidden py-16">
+        <!-- Paint splashes background styling -->
+        <div class="absolute -top-12 -left-12 w-72 h-72 md:w-96 md:h-96 bg-neonYellow/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-12 w-96 h-96 bg-deepPurple/20 rounded-full blur-3xl pointer-events-none"></div>
+        
+        <!-- Big Ink Splat vector background decorations (Decorative SVGs) -->
+        <svg class="absolute top-1/4 right-5 w-40 md:w-80 opacity-20 text-deepPurple fill-current pointer-events-none animate-float" viewBox="0 0 100 100">
+            <path d="M50 15 C30 5, 10 30, 25 55 C15 70, 35 95, 55 85 C75 95, 95 75, 85 55 C95 35, 75 10, 50 15 Z" />
+        </svg>
+        <svg class="absolute bottom-1/4 left-5 w-48 md:w-96 opacity-15 text-neonYellow fill-current pointer-events-none animate-float" style="animation-delay: 2s;" viewBox="0 0 100 100">
+            <path d="M45 10 C20 15, 5 45, 25 65 C10 80, 40 98, 65 80 C85 95, 95 65, 80 45 C95 20, 70 5, 45 10 Z" />
+        </svg>
+
+        <!-- Main Content -->
+        <div class="max-w-4xl mx-auto text-center z-20 relative px-2">
+            <!-- Game Badge -->
+            <div class="inline-block bg-deepPurple text-neonYellow text-xs md:text-sm font-bold tracking-widest uppercase px-4 py-1.5 rounded-full mb-6 border-2 border-neonYellow animate-pulse-fast">
+                ⚡️ STYLISH INK ACTION BATTLER
+            </div>
+
+            <!-- Title & Slogan -->
+            <h1 class="font-title text-4xl sm:text-6xl md:text-8xl tracking-tight leading-none mb-6">
+                칠하고, 적시고,<br>
+                <span class="text-neonYellow text-stroke-charcoal drop-shadow-[5px_5px_0px_#6000FF]">차지하라!</span>
+            </h1>
+
+            <p class="text-lg md:text-2xl font-semibold text-gray-300 max-w-2xl mx-auto mb-10 leading-relaxed">
+                세상을 너만의 색으로 물들여봐!<br>
+                <span class="text-white border-b-4 border-neonYellow pb-1">4대4 영역 배틀</span>의 짜릿함과 힙한 스트리트 문화를 직접 느껴보세요.
+            </p>
+
+            <!-- Guide Interactive Notice / Click Hint -->
+            <div class="mb-8 p-3 rounded-xl bg-inkBlack/60 border border-white/10 backdrop-blur-sm max-w-md mx-auto">
+                <p class="text-xs md:text-sm text-gray-400">
+                    💡 <span class="text-neonYellow font-bold">화면 빈 공간을 마우스로 클릭</span>해 보세요! 오징어 잉크가 즉시 뿜어져 나옵니다!
+                </p>
+            </div>
+
+            <!-- Call to Actions -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="#rule" class="w-full sm:w-auto bg-neonYellow text-darkCharcoal font-title text-lg px-8 py-4 rounded-xl border-4 border-darkCharcoal shadow-[6px_6px_0px_#6000FF] hover:shadow-[2px_2px_0px_#6000FF] hover:translate-x-1 hover:translate-y-1 transition-all">
+                    플레이 방법 알아보기 <i class="fa-solid fa-arrow-down ml-2"></i>
+                </a>
+                <a href="#fashion" class="w-full sm:w-auto bg-transparent text-white border-2 border-white hover:bg-white/10 font-bold px-8 py-4 rounded-xl transition-all">
+                    기어 커스텀 체험 <i class="fa-solid fa-shirt ml-2"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Floating Scroll Indicator -->
+        <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-1 animate-bounce">
+            <span class="text-xs text-neonYellow uppercase font-semibold tracking-wider">Scroll Down</span>
+            <i class="fa-solid fa-chevron-down text-neonYellow"></i>
+        </div>
+    </header>
+
+    <!-- CORE RULE SECTION (INTERACTIVE PLAYGROUND) -->
+    <section id="rule" class="relative py-24 px-4 bg-inkBlack border-y-8 border-deepPurple overflow-hidden">
+        <div class="max-w-6xl mx-auto relative z-20">
+            
+            <!-- Section Header -->
+            <div class="text-center mb-16">
+                <span class="text-deepPurple font-bold tracking-widest text-lg uppercase bg-white/5 px-4 py-1.5 rounded-md border border-white/10">01. CORE RULE</span>
+                <h2 class="font-title text-3xl sm:text-5xl md:text-6xl mt-4 mb-6">
+                    룰은 간단해! 더 많이 <span class="text-neonYellow">칠하면 승리!</span>
+                </h2>
+                <p class="text-gray-300 max-w-2xl mx-auto text-base md:text-lg">
+                    상대를 처치하는 것도 중요하지만, 더 중요한 건 면적! 제한 시간 동안 우리 팀의 잉크로 맵 전체를 더 많이 덮어버리세요.
+                </p>
+            </div>
+
+            <!-- Two-Column Interactive Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Game Specs Card & Info -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-cardGray/80 p-6 rounded-3xl border-4 border-deepPurple shadow-[6px_6px_0px_rgba(255,255,255,0.1)]">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="p-2.5 bg-neonYellow text-darkCharcoal rounded-2xl text-xl font-bold">
+                                <i class="fa-solid fa-circle-nodes"></i>
+                            </span>
+                            <h3 class="text-xl md:text-2xl font-bold text-white">4vs4 캐주얼 배틀</h3>
+                        </div>
+                        <p class="text-gray-300 text-sm md:text-base leading-relaxed">
+                            복잡한 조건 없이 오직 잉크 영역 퍼센트로만 승부를 결정짓습니다. 초보자도 팀에 충분히 기여할 수 있는 직관적인 룰을 제공합니다.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Turf War Mini-game HUD -->
+                    <div class="bg-darkCharcoal p-6 rounded-3xl border-2 border-white/20">
+                        <h4 class="font-title text-neonYellow text-lg mb-2 flex items-center gap-2">
+                            🎮 미니 영역 배틀 시뮬레이터
+                        </h4>
+                        <p class="text-xs text-gray-400 mb-4">
+                            아래 영역을 드래그하여 우리 팀의 잉크로 맵을 채워보세요! 실시간 점수가 계산됩니다.
+                        </p>
+
+                        <!-- Team Selection Toggle -->
+                        <div class="flex gap-2 mb-4">
+                            <button id="btn-team-yellow" class="flex-1 py-2 rounded-xl font-bold text-sm bg-neonYellow text-darkCharcoal ring-4 ring-white transition-all transform scale-105">
+                                🟡 팀 옐로우
+                            </button>
+                            <button id="btn-team-purple" class="flex-1 py-2 rounded-xl font-bold text-sm bg-deepPurple/50 hover:bg-deepPurple text-white transition-all">
+                                🟣 팀 퍼플
+                            </button>
+                        </div>
+
+                        <!-- Realtime Scores -->
+                        <div class="flex items-center gap-2 bg-inkBlack p-3 rounded-2xl mb-4 text-center font-title text-sm md:text-base">
+                            <div class="w-1/2 text-neonYellow">
+                                🟡 YELLOW: <span id="score-yellow">50.0</span>%
+                            </div>
+                            <div class="w-px h-6 bg-white/20"></div>
+                            <div class="w-1/2 text-deepPurple">
+                                🟣 PURPLE: <span id="score-purple">50.0</span>%
+                            </div>
+                        </div>
+
+                        <!-- Reset Paint Button -->
+                        <button id="btn-reset-paint" class="w-full py-2.5 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> 경기 리셋하기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Turf War Interactive Canvas Sandbox -->
+                <div class="lg:col-span-7 flex flex-col justify-center items-center">
+                    <div class="relative w-full aspect-[4/3] bg-[#222222] rounded-3xl overflow-hidden border-8 border-cardGray shadow-2xl">
+                        
+                        <!-- Grid Overlay Pattern for authentic map texture -->
+                        <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none"></div>
+                        
+                        <!-- Playable Canvas -->
+                        <canvas id="turf-war-canvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+
+                        <!-- Canvas Center Overlay Hint -->
+                        <div id="canvas-hint" class="absolute inset-0 flex flex-col justify-center items-center bg-black/60 backdrop-blur-xs pointer-events-none transition-opacity duration-500">
+                            <div class="bg-neonYellow text-darkCharcoal p-4 rounded-full text-2xl animate-bounce shadow-xl">
+                                <i class="fa-solid fa-paintbrush"></i>
+                            </div>
+                            <p class="mt-3 font-title text-sm md:text-lg text-white">이곳을 클릭하거나 문질러 색칠해 보세요!</p>
+                            <p class="text-xs text-gray-400 mt-1">드래그하여 자유롭게 드로잉할 수 있습니다.</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 text-center">
+                        * 마우스 또는 스마트폰 터치 드래그를 완벽하게 지원합니다.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- CORE ACTION SECTION (SQUID TRANSFORM DEMO) -->
+    <section id="action" class="py-24 px-4 relative overflow-hidden">
+        
+        <!-- Background Elements -->
+        <div class="absolute right-0 top-1/2 -translate-y-1/2 w-96 h-96 bg-neonYellow/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto relative z-20">
+            <!-- Section Header -->
+            <div class="text-center mb-16">
+                <span class="text-neonYellow font-bold tracking-widest text-lg uppercase bg-white/5 px-4 py-1.5 rounded-md border border-white/10">02. CORE ACTION</span>
+                <h2 class="font-title text-3xl sm:text-5xl md:text-6xl mt-4 mb-6">
+                    인간 상태로 <span class="text-deepPurple">사격!</span> 오징어로 <span class="text-neonYellow">잠행!</span>
+                </h2>
+                <p class="text-gray-300 max-w-2xl mx-auto text-base md:text-lg">
+                    독창적인 폼 체인지를 조작해 보세요. 인간 상태에서는 공격과 도색을, 오징어 상태에서는 우리 편 잉크 속을 고속으로 잠행 및 벽을 탈 수 있습니다!
+                </p>
+            </div>
+
+            <!-- Visual Toggle Container -->
+            <div class="max-w-4xl mx-auto bg-cardGray p-8 md:p-12 rounded-[2rem] border-4 border-neonYellow/60 shadow-2xl relative">
+                
+                <!-- Splash Deco inside card -->
+                <div class="absolute -top-6 -right-6 w-24 h-24 bg-deepPurple/50 rounded-full blur-xl"></div>
+                
+                <!-- Action State Toggle Switch Buttons -->
+                <div class="flex justify-center mb-10">
+                    <div class="bg-inkBlack p-2 rounded-2xl flex gap-2 border border-white/10 w-full max-w-md">
+                        <button id="btn-form-human" class="flex-1 py-3 px-4 rounded-xl font-title text-sm md:text-lg flex items-center justify-center gap-2 transition-all bg-neonYellow text-darkCharcoal shadow-md">
+                            🚶‍♂️ 인간 폼 (잉크 건)
+                        </button>
+                        <button id="btn-form-squid" class="flex-1 py-3 px-4 rounded-xl font-title text-sm md:text-lg flex items-center justify-center gap-2 transition-all text-gray-400 hover:text-white">
+                            🦑 오징어 폼 (잠행)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Showcase Frame with Dynamic Content depending on state -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center min-h-[350px]">
+                    
+                    <!-- Left: Interactive Character Frame -->
+                    <div class="relative bg-inkBlack/80 p-6 rounded-2xl border-2 border-white/10 aspect-square flex flex-col justify-center items-center overflow-hidden">
+                        
+                        <!-- Fluid animation background -->
+                        <div id="character-bg-glow" class="absolute w-44 h-44 rounded-full bg-neonYellow/20 blur-2xl transition-all duration-500 scale-100"></div>
+
+                        <!-- Interactive Character Visual Representation (CSS Animated Image/SVG) -->
+                        <div id="character-visual-container" class="relative z-10 w-48 h-48 flex items-center justify-center transition-all duration-500 transform">
+                            <!-- Human Form Image with Fallback -->
+                            <img id="img-human" class="w-full h-full object-contain transition-all duration-500" 
+                                 src="https://i.namu.wiki/i/PXYFCEsi8vF_uB7F38Gjle5NG6gCw0YihGvRcSBcAvqSmwTBXo3ZJNErVH8GlGH8mMN6a-RdCMzD5m1dEPvkIrG9SDJGtNuHiS3750gqurAhYz-2sqa9kHt89gteSV_ZfFQRq7VGlIhT9iOtQa8mUQ.webp" 
+                                 alt="인간 폼" 
+                                 onerror="this.onerror=null; this.src='https://placehold.co/400x400/121212/E6FF00?text=Inkling+Human';">
+
+                            <!-- Squid Form Image with Fallback -->
+                            <img id="img-squid" class="hidden w-full h-full object-contain transition-all duration-500" 
+                                 src="https://www.nintendo.com/kr/software/feature/splatoon/assets/img/about/chara_ika_1_sp.png" 
+                                 alt="오징어 폼" 
+                                 onerror="this.onerror=null; this.src='https://placehold.co/400x400/121212/6000FF?text=Inkling+Squid';">
+                        </div>
+
+                        <!-- Action Particle Spray / Waves -->
+                        <div id="character-particles" class="absolute bottom-4 left-0 right-0 flex justify-center gap-1">
+                            <!-- Dynamic dots styled as splashing ink bubbles -->
+                            <span class="w-3 h-3 rounded-full bg-neonYellow animate-bounce" style="animation-delay: 0.1s"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-neonYellow animate-bounce" style="animation-delay: 0.3s"></span>
+                            <span class="w-4 h-4 rounded-full bg-neonYellow animate-bounce" style="animation-delay: 0.2s"></span>
+                            <span class="w-2 h-2 rounded-full bg-neonYellow animate-bounce" style="animation-delay: 0.4s"></span>
+                        </div>
+                    </div>
+
+                    <!-- Right: Info Panel & Active Description -->
+                    <div class="space-y-6 flex flex-col justify-center">
+                        <div id="action-title" class="font-title text-2xl sm:text-3xl text-neonYellow">
+                            인간 폼: 스타일리시 슈팅!
+                        </div>
+                        
+                        <p id="action-desc" class="text-gray-300 leading-relaxed text-sm md:text-base">
+                            자이로 스코프 조작과 역동적인 컨트롤러 버튼을 활용하여 주변 땅과 적을 순식간에 아군 컬러로 사격 및 매끄럽게 제압합니다. 가장 기본적이고 스타일리시한 전투 방식입니다.
+                        </p>
+
+                        <!-- Key Action Stats or Highlights -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-inkBlack/50 p-4 rounded-xl border border-white/5">
+                                <span class="block text-xs text-gray-400">속도</span>
+                                <span id="stat-speed" class="text-lg font-bold text-white">보통 (Normal)</span>
+                            </div>
+                            <div class="bg-inkBlack/50 p-4 rounded-xl border border-white/5">
+                                <span class="block text-xs text-gray-400">사거리 및 공격력</span>
+                                <span id="stat-attack" class="text-lg font-bold text-neonYellow">강력함 (Max)</span>
+                            </div>
+                        </div>
+
+                        <!-- Fun Tip Bubble -->
+                        <div class="bg-deepPurple/20 border-l-4 border-deepPurple p-4 rounded-r-xl">
+                            <p class="text-xs text-gray-300 italic">
+                                <i class="fa-solid fa-lightbulb text-neonYellow mr-1"></i> <span id="action-tip">인간 상태에서는 적의 잉크 위에서 속도가 엄청나게 느려지고 피해를 입습니다!</span>
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FASHION & CULTURE SECTION (GEAR CUSTOMIZER) -->
+    <section id="fashion" class="py-24 px-4 bg-inkBlack border-t-8 border-neonYellow relative overflow-hidden">
+        
+        <!-- Street Grafitti background effects -->
+        <div class="absolute -left-16 bottom-0 w-80 h-80 bg-deepPurple/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto relative z-20">
+            <!-- Section Header -->
+            <div class="text-center mb-16">
+                <span class="text-deepPurple font-bold tracking-widest text-lg uppercase bg-white/5 px-4 py-1.5 rounded-md border border-white/10">03. STREET GEARS</span>
+                <h2 class="font-title text-3xl sm:text-5xl md:text-6xl mt-4 mb-6">
+                    너만의 <span class="text-neonYellow">개성 넘치는 기어!</span>
+                </h2>
+                <p class="text-gray-300 max-w-2xl mx-auto text-base md:text-lg">
+                    머리, 옷, 신발까지! 힙하고 독창적인 스트리트 패션 브랜드와 다채로운 코디를 탐색하며 캐릭터를 업그레이드 하세요.
+                </p>
+            </div>
+
+            <!-- Customizer Studio Interface -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                
+                <!-- Left: Gear Customization Options Controls -->
+                <div class="lg:col-span-4 bg-cardGray p-6 rounded-3xl border-2 border-white/10 flex flex-col justify-between space-y-6">
+                    <div>
+                        <h3 class="font-title text-xl text-white mb-6 flex items-center gap-2">
+                            <i class="fa-solid fa-palette text-neonYellow"></i> 피팅 카테고리
+                        </h3>
+
+                        <!-- Category: Headgear -->
+                        <div class="mb-4">
+                            <label class="block text-xs font-semibold uppercase text-gray-400 mb-2">👒 머리 기어 (Headgear)</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button data-category="head" data-item="0" class="btn-gear-item py-2 px-1 text-xs font-bold rounded-lg bg-deepPurple text-white ring-2 ring-neonYellow">니트 비니</button>
+                                <button data-category="head" data-item="1" class="btn-gear-item py-2 px-1 text-xs font-bold rounded-lg bg-inkBlack hover:bg-white/10">헤드셋</button>
+                                <button data-category="head" data-item="2" class="btn-gear-item py-2 px-1 text-xs font-bold rounded-lg bg-inkBlack hover:bg-white/10">선글라스</button>
+                            </div>
+                        </div>
+
+                        <!-- Category: Clothing -->
+                        <div class="mb-4">
+                            <label class="block text-xs font-semibold uppercase text-gray-400 mb-2">👕 옷 기어 (Clothing)</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button data-category="clothes" data-item="0" class="btn-gear-item py-2 px-1 text-xs font-bold rounded-lg bg-deepPurple text-white ring-2 ring-neonYellow">로고 티셔츠</button>
+                                <button data-category="clothes" data-item="1" class="btn-gear-item py-2 px-1 text-xs font-bold rounded-lg bg-inkBlack hover:bg-white/10">스트리트 파카</button>
+                                <button data-category="clothes" data-item="2" class="btn-gear-item py-2 px-1 text-xs font-bold rounded-lg bg-inkBlack hover:bg-white/10">스쿨 가디건</button>
+                            </div>
+                        </div>
+
+                        <!-- Category: Shoes -->
+                        <div class="mb-6">
+                            <label class="block text-xs font-semibold uppercase text-gray-400 mb-2">👟 신발 기어 (Shoes)</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button data-category="shoes" data-item="0" class="btn-gear-item py-2 px-1 text-xs font-bold rounded-lg bg-deepPurple text-white ring-2 ring-neonYellow">하이탑 스니커즈</button>
+                                <button data-category="shoes" data-item="1" class="btn-gear-item py-2 px-1 text-xs font-bold rounded-lg bg-inkBlack hover:bg-white/10">러너 테크</button>
+                                <button data-category="shoes" data-item="2" class="btn-gear-item py-2 px-1 text-xs font-bold rounded-lg bg-inkBlack hover:bg-white/10">워커 부츠</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customizer Action Buttons -->
+                    <div class="pt-4 border-t border-white/10 space-y-2">
+                        <button id="btn-gear-random" class="w-full py-3 bg-neonYellow text-darkCharcoal font-title rounded-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-dice"></i> 믹스 & 매치 랜덤 코디!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Center: Live Preview Character Fitting Silhouette -->
+                <div class="lg:col-span-5 bg-inkBlack rounded-3xl border-4 border-deepPurple relative overflow-hidden flex flex-col justify-center items-center min-h-[400px]">
+                    <!-- Splat graphics behind character model -->
+                    <svg class="absolute w-[120%] h-[120%] opacity-30 text-neonYellow fill-current pointer-events-none" viewBox="0 0 100 100">
+                        <path d="M50 10 C35 2, 20 22, 25 45 C15 58, 30 90, 55 80 C70 95, 95 70, 85 45 C95 25, 75 5, 50 10 Z" />
+                    </svg>
+
+                    <!-- Interactive Fitting Room Display Box -->
+                    <div class="relative z-10 text-center flex flex-col items-center w-full px-4">
+                        <div class="mb-4 bg-deepPurple text-white font-title text-xs px-3 py-1 rounded-full uppercase tracking-wider">
+                            스타일링 실시간 피팅
+                        </div>
+                        
+                        <!-- Visualized Gear Outfit (Icon Stack mimicking customized look) -->
+                        <div class="w-64 h-64 flex flex-col items-center justify-between py-6 bg-darkCharcoal/60 rounded-full border-2 border-white/10 backdrop-blur-md shadow-2xl relative">
+                            
+                            <!-- Headgear Area -->
+                            <div id="fitted-head" class="w-20 h-20 flex items-center justify-center transition-all duration-300 transform hover:scale-110">
+                                <span class="text-4xl text-neonYellow">👒</span>
+                            </div>
+                            <!-- Torso/Clothing Area -->
+                            <div id="fitted-clothes" class="w-28 h-28 flex items-center justify-center transition-all duration-300 transform hover:scale-110">
+                                <span class="text-6xl text-white">👕</span>
+                            </div>
+                            <!-- Footwear Area -->
+                            <div id="fitted-shoes" class="w-20 h-20 flex items-center justify-center transition-all duration-300 transform hover:scale-110">
+                                <span class="text-4xl text-deepPurple">👟</span>
+                            </div>
+
+                        </div>
+                        
+                        <p class="text-xs text-gray-400 mt-4 italic">
+                            * 기어별 고유의 특별 스킬도 인게임에 탑재되어 있습니다!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right: Gear Spec / Brand Info Card -->
+                <div class="lg:col-span-3 bg-cardGray p-6 rounded-3xl border-2 border-white/10 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="text-xs font-semibold text-deepPurple uppercase tracking-widest">BRAND OVERVIEW</div>
+                        <h4 id="gear-brand-name" class="font-title text-2xl text-neonYellow">록켄베르그</h4>
+                        
+                        <div class="w-full h-32 rounded-2xl bg-inkBlack border border-white/5 flex items-center justify-center p-4">
+                            <span id="gear-brand-logo" class="text-5xl">🛡️</span>
+                        </div>
+
+                        <div>
+                            <div class="text-xs text-gray-400 mb-1">코디 설명</div>
+                            <p id="gear-brand-desc" class="text-sm text-gray-300 leading-relaxed">
+                                스트리트 문화를 계승하며, 인게임에서 이동 속도 혹은 잉크 세이브량을 영구적으로 보완해 주는 대중적인 패션 기어입니다.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 border-t border-white/10">
+                        <div class="text-xs text-gray-400 mb-2">활성 메인 스킬</div>
+                        <div class="bg-inkBlack/50 p-3 rounded-xl flex items-center gap-2 border border-white/5">
+                            <span id="gear-skill-icon" class="text-2xl">⚡️</span>
+                            <div>
+                                <div id="gear-skill-name" class="text-xs font-bold text-white">잉크 효율 증가 (메인)</div>
+                                <div id="gear-skill-desc" class="text-[10px] text-gray-400">메인 무기 잉크 소비 감소</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- CALL TO ACTION (CTA) SECTION -->
+    <section id="cta" class="py-28 px-4 bg-gradient-to-b from-darkCharcoal to-inkBlack relative overflow-hidden">
+        <!-- Giant neon diagonal banners for aesthetic street look -->
+        <div class="absolute -left-20 top-20 w-[150%] h-12 bg-neonYellow transform -rotate-3 select-none pointer-events-none flex items-center justify-center overflow-hidden border-y-4 border-darkCharcoal z-10">
+            <span class="font-title text-darkCharcoal text-sm md:text-xl tracking-widest whitespace-nowrap animate-pulse-fast">
+                SPLATOON 3 SPLATOON 3 SPLATOON 3 SPLATOON 3 SPLATOON 3 SPLATOON 3 SPLATOON 3 SPLATOON 3
+            </span>
+        </div>
+        <div class="absolute -right-20 bottom-20 w-[150%] h-12 bg-deepPurple transform rotate-3 select-none pointer-events-none flex items-center justify-center overflow-hidden border-y-4 border-darkCharcoal z-10">
+            <span class="font-title text-neonYellow text-sm md:text-xl tracking-widest whitespace-nowrap">
+                칠하고 적시고 차지하라! 칠하고 적시고 차지하라! 칠하고 적시고 차지하라!
+            </span>
+        </div>
+
+        <div class="max-w-4xl mx-auto text-center relative z-20 pt-12 pb-12">
+            <h2 class="font-title text-4xl sm:text-6xl md:text-7xl mb-6 tracking-tight">
+                지금 <span class="text-neonYellow text-stroke-charcoal drop-shadow-[4px_4px_0px_#6000FF]">카오폴리스</span>로<br>뛰어들어봐!
+            </h2>
+            <p class="text-base md:text-xl text-gray-300 max-w-2xl mx-auto mb-12 leading-relaxed">
+                흥미로운 배틀, 개성 넘치는 인클링 무리들과 정기적으로 열리는 광란의 축제 'Splatfest'가 기다리고 있습니다. 세상을 당신의 컬러로 장악해 보세요!
+            </p>
+
+            <!-- Video/Media Mock Frame for Trailer -->
+            <div class="max-w-2xl mx-auto mb-12 bg-cardGray rounded-3xl overflow-hidden border-4 border-white/20 shadow-2xl relative aspect-video">
+                <!-- Mock YouTube Video Banner Overlay with Splash Play Action -->
+                <div id="video-overlay" class="absolute inset-0 bg-cover bg-center flex flex-col justify-center items-center cursor-pointer transition-opacity duration-500" style="background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://placehold.co/1280x720/121212/E6FF00?text=Splatoon+3+Official+Trailer');">
+                    <button class="w-16 h-16 bg-neonYellow text-darkCharcoal rounded-full flex items-center justify-center text-2xl shadow-xl hover:scale-110 active:scale-95 transition-all">
+                        <i class="fa-solid fa-play ml-1"></i>
+                    </button>
+                    <p class="mt-4 font-title text-sm tracking-wider text-white">공식 게임 트레일러 감상하기</p>
+                </div>
+                <!-- Actual Video Iframe -->
+                <iframe id="youtube-iframe" class="w-full h-full hidden" src="" title="Splatoon 3 Trailer" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+
+            <!-- Action Link buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="https://www.nintendo.co.kr/" target="_blank" rel="noopener" class="w-full sm:w-auto bg-neonYellow text-darkCharcoal font-title text-xl px-10 py-5 rounded-2xl border-4 border-white shadow-[6px_6px_0px_#6000FF] hover:shadow-[2px_2px_0px_#6000FF] hover:translate-x-1 hover:translate-y-1 transition-all">
+                    공식 스토어 구매하기 <i class="fa-solid fa-cart-shopping ml-2"></i>
+                </a>
+                <button onclick="copyShareLink()" class="w-full sm:w-auto bg-cardGray text-white font-bold px-10 py-5 rounded-2xl border border-white/10 hover:bg-white/5 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-share-nodes"></i> 친구에게 공유하기
+                </button>
+            </div>
+            
+            <!-- Toast Feedback Area for Clipboard Copying -->
+            <div id="toast-message" class="fixed bottom-6 right-6 bg-deepPurple border-2 border-neonYellow text-white font-semibold py-3 px-6 rounded-xl shadow-2xl z-50 transform translate-y-24 opacity-0 transition-all duration-300">
+                <i class="fa-solid fa-circle-check text-neonYellow mr-2"></i> 링크가 복사되었습니다!
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-inkBlack border-t-4 border-deepPurple py-12 px-6 text-center text-sm text-gray-500 relative z-20">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            
+            <!-- Brand Footprint -->
+            <div class="text-left">
+                <div class="font-title text-xl text-neonYellow mb-2">SPLATOON 3</div>
+                <p class="max-w-md text-xs leading-relaxed text-gray-400">
+                    본 웹사이트는 닌텐도 스위치 스플래툰 3의 독창적인 스트리트 아트워크와 힙한 게임성을 입문자에게 전파하기 위한 비공식 팬 브랜딩 컨셉 사이트입니다.
+                </p>
+            </div>
+
+            <!-- Social Media Handles (Mock) -->
+            <div class="flex gap-4 text-2xl">
+                <a href="#" class="text-gray-400 hover:text-neonYellow transition-colors"><i class="fa-brands fa-youtube"></i></a>
+                <a href="#" class="text-gray-400 hover:text-neonYellow transition-colors"><i class="fa-brands fa-twitter"></i></a>
+                <a href="#" class="text-gray-400 hover:text-neonYellow transition-colors"><i class="fa-brands fa-instagram"></i></a>
+            </div>
+        </div>
+
+        <div class="mt-8 pt-8 border-t border-white/5 text-xs text-gray-600 max-w-6xl mx-auto">
+            &copy; 2026 Splatoon Fan Branded Experience. Built with HTML, Tailwind CSS & vanilla JS.
+        </div>
+    </footer>
+
+    <script>
+        /* -----------------------------------------
+         * Global Configuration & Canvas setup
+         * ----------------------------------------- */
+        
+        // Colors mapping
+        const COLOR_YELLOW = '#E6FF00';
+        const COLOR_PURPLE = '#6000FF';
+        const COLOR_BG_GRID = '#222222';
+
+        // Gear Customizer Data Map
+        const GEAR_DATA = {
+            head: [
+                { 
+                    emoji: '👒', 
+                    img: 'https://i.namu.wiki/i/Pf1cAvch8Qe7BB0OQ4BH1LJyKsfEL6HeQyLMpJWd1ecFClJeFs2jpNpnZZ86vbRddv3zGGk6E1WGvF9-4Ydcgw.webp', 
+                    name: '스트리트 니트 비니', 
+                    brand: '아타리메 기어', 
+                    skill: '잉크 세이버 (메인)', 
+                    skillDesc: '메인 무기의 잉크 소비량을 대폭 줄여줍니다.', 
+                    skillIcon: '💧', 
+                    desc: '스트리트 문화에서 영감을 받은 따뜻한 수제 비니로 잉크 효율이 상승합니다.' 
+                },
+                { 
+                    emoji: '🎧', 
+                    img: 'https://i.namu.wiki/i/3TnUzHbhraae_6rRLL-ZQGgujSMnJ3PHStX2-a2zztjmO9uklBC5XbdDrfwRCGpoDnGJIT-859fYGGpf_DR3mg.webp', 
+                    name: '노이즈 캔슬 헤드셋', 
+                    brand: '포리마 엔지니어링', 
+                    skill: '서브 영향 감소', 
+                    skillDesc: '상대방의 유도 서브 무기 성능을 상쇄합니다.', 
+                    skillIcon: '🛡️', 
+                    desc: '현장감이 탁월한 무선 헤드셋입니다. 적들의 소음 유도 공격을 차단하는 힙스터들의 기어.' 
+                },
+                { 
+                    emoji: '🕶️', 
+                    img: 'https://i.namu.wiki/i/bojzv60THLx31xFth8SM_C7up-3MTOTN7SgMY93MsGeq9W_UwOd3p3RnkG4kWGBK8PZXCgttILME3LoBrLA0DQ.webp', 
+                    name: '레트로 선글라스', 
+                    brand: '아이앤디 컬렉션', 
+                    skill: '리벤지 추적', 
+                    skillDesc: '나를 처치한 아군의 윤곽을 일정 시간 감지합니다.', 
+                    skillIcon: '👁️', 
+                    desc: '90년대 감성의 멋스러운 선글라스입니다. 상대의 동태를 파악하는 실전 전략 기어.' 
+                }
+            ],
+            clothes: [
+                { 
+                    emoji: '👕', 
+                    img: 'https://i.namu.wiki/i/ZA5zzOGMmlAhqGtJI90x6UcjqTArvRNcKyHUJF9tXzj5x68f_yUP8kKAp6hW7OnMlh1VW3c6tBYMBijXB0cdYg.webp', 
+                    name: '오버사이즈 로고 티셔츠', 
+                    brand: '록켄베르그', 
+                    skill: '오징어 대시 속도 상승', 
+                    skillDesc: '오징어 폼일 때 헤엄 속도를 대폭 증가시킵니다.', 
+                    skillIcon: '🏃‍♂️', 
+                    desc: '2023 봄 Fresh Season 추가 기어' 
+                },
+                { 
+                    emoji: '🧥', 
+                    img: 'https://i.namu.wiki/i/jSaG9W_2xtTb1xLvOjEiI9EMzNZMGVY_JmZpQJN1bdDUZvpjdx7jt6-Bt2FzSLH47sLR_O_Nh0jR5HRpOdG_-g.webp', 
+                    name: '스트리트 파카', 
+                    brand: '잉크라인', 
+                    skill: '슈퍼 점프 단축', 
+                    skillDesc: '아군 기지로 복귀하는 점프 대기시간을 줄입니다.', 
+                    skillIcon: '🚀', 
+                    desc: '2022 겨울 Chill Season 추가 기어.' 
+                },
+                { 
+                    emoji: '👚', 
+                    img: 'https://i.namu.wiki/i/hgopkjhvirdcTNGSjtMB3XAL72tCa2oyCI3ogBoxNURNzit5JqZRXQh8AbAOhGD5OtR7ZIjA3G0sySkp7Iuajw.webp', 
+                    name: '스쿨 리본 가디건', 
+                    brand: '아미보(amibo)', 
+                    skill: '인간 이동 속도 업', 
+                    skillDesc: '인간 상태의 이동 속도가 빨라집니다.', 
+                    skillIcon: '👾', 
+                    desc: '아미보 피규어 특전. 인간 상태 이동속도가 가속되며 무거운 무기를 소지해도 안정적인 질주 기동을 보장하는 특화 의상 기어.' 
+                }
+            ],
+            shoes: [
+                { emoji: '👟', name: '네온 하이탑 스니커즈', brand: '아타리메 기어', skill: '스텔스 오징어 슈트', skillDesc: '오징어 잠행 시 남기는 비산 흔적 물결을 감춥니다.', skillIcon: '🥷', desc: '화려한 네온 무늬가 들어간 신발로 기습적인 은밀 행동에 최고의 강점을 가집니다.' },
+                { emoji: '👟', name: '테크 액티브 프로 러너', brand: '야코 스타일', skill: '런 속도 가속화', skillDesc: '인간 상태에서의 사격 질주 속도가 늘어납니다.', skillIcon: '👟', desc: '질기고 가벼운 특수 합성 섬유로 마감되어 지상 전투 시 뛰어난 탄력성을 안겨줍니다.' },
+                { emoji: '🥾', name: '가죽 워커 컴뱃 부츠', brand: '밀리테크 포스', skill: '낙하 안전 쿠션', skillDesc: '높은 곳에서 도약할 때 발생하는 착지 마커를 보완합니다.', skillIcon: '💥', desc: '안전성 확보를 위한 무거운 컴뱃 아웃솔로 설계되어 안정적인 거점 점령에 이상적입니다.' }
+            ]
+        };
+
+        // Customizer state
+        let currentGear = { head: 0, clothes: 0, shoes: 0 };
+
+        /* -----------------------------------------
+         * DOM Elements Reference
+         * ----------------------------------------- */
+        const turfCanvas = document.getElementById('turf-war-canvas');
+        const canvasCtx = turfCanvas.getContext('2d');
+        const canvasHint = document.getElementById('canvas-hint');
+        const btnTeamYellow = document.getElementById('btn-team-yellow');
+        const btnTeamPurple = document.getElementById('btn-team-purple');
+        const scoreYellow = document.getElementById('score-yellow');
+        const scorePurple = document.getElementById('score-purple');
+        const btnResetPaint = document.getElementById('btn-reset-paint');
+
+        const btnFormHuman = document.getElementById('btn-form-human');
+        const btnFormSquid = document.getElementById('btn-form-squid');
+        const imgHuman = document.getElementById('img-human');
+        const imgSquid = document.getElementById('img-squid');
+        const characterBgGlow = document.getElementById('character-bg-glow');
+        const characterParticles = document.getElementById('character-particles');
+        const actionTitle = document.getElementById('action-title');
+        const actionDesc = document.getElementById('action-desc');
+        const statSpeed = document.getElementById('stat-speed');
+        const statAttack = document.getElementById('stat-attack');
+        const actionTip = document.getElementById('action-tip');
+
+        const fittedHead = document.getElementById('fitted-head');
+        const fittedClothes = document.getElementById('fitted-clothes');
+        const fittedShoes = document.getElementById('fitted-shoes');
+        const gearBrandName = document.getElementById('gear-brand-name');
+        const gearBrandLogo = document.getElementById('gear-brand-logo');
+        const gearBrandDesc = document.getElementById('gear-brand-desc');
+        const gearSkillIcon = document.getElementById('gear-skill-icon');
+        const gearSkillName = document.getElementById('gear-skill-name');
+        const gearSkillDesc = document.getElementById('gear-skill-desc');
+        const btnGearRandom = document.getElementById('btn-gear-random');
+
+        const videoOverlay = document.getElementById('video-overlay');
+        const youtubeIframe = document.getElementById('youtube-iframe');
+
+        // Paint game state variables
+        let selectedTeamColor = COLOR_YELLOW;
+        let isPainting = false;
+        let turfGridWidth = 100; // grid resolution
+        let turfGridHeight = 75;
+        let paintMatrix = []; // 2D array indicating painted colors
+
+        // Initialize state matrix
+        function initPaintMatrix() {
+            paintMatrix = [];
+            for (let x = 0; x < turfGridWidth; x++) {
+                paintMatrix[x] = [];
+                for (let y = 0; y < turfGridHeight; y++) {
+                    // Start 50-50 divided nicely
+                    paintMatrix[x][y] = (x < turfGridWidth / 2) ? COLOR_YELLOW : COLOR_PURPLE;
+                }
+            }
+        }
+
+        /* -----------------------------------------
+         * STREAMING_CHUNK:Configuring Sandbox Mini-Game Canvas Methods...
+         * ----------------------------------------- */
+        function initCanvas() {
+            // Adjust canvas resolution dynamically
+            const dpr = window.devicePixelRatio || 1;
+            const rect = turfCanvas.getBoundingClientRect();
+            turfCanvas.width = rect.width * dpr;
+            turfCanvas.height = rect.height * dpr;
+            canvasCtx.scale(dpr, dpr);
+            
+            drawTurfMatrix();
+        }
+
+        // Draw matrix blocks nicely to avoid pixel gaps
+        function drawTurfMatrix() {
+            const rect = turfCanvas.getBoundingClientRect();
+            const cellW = rect.width / turfGridWidth;
+            const cellH = rect.height / turfGridHeight;
+
+            canvasCtx.clearRect(0, 0, rect.width, rect.height);
+
+            for (let x = 0; x < turfGridWidth; x++) {
+                for (let y = 0; y < turfGridHeight; y++) {
+                    canvasCtx.fillStyle = paintMatrix[x][y];
+                    // Render drawing block
+                    canvasCtx.fillRect(
+                        Math.floor(x * cellW), 
+                        Math.floor(y * cellH), 
+                        Math.ceil(cellW), 
+                        Math.ceil(cellH)
+                    );
+                }
+            }
+        }
+
+        // Paint a splat brush on cell grid
+        function paintBrushAt(clientX, clientY) {
+            const rect = turfCanvas.getBoundingClientRect();
+            const posX = clientX - rect.left;
+            const posY = clientY - rect.top;
+
+            // Map canvas pixel position to grid indexes
+            const gridX = Math.floor((posX / rect.width) * turfGridWidth);
+            const gridY = Math.floor((posY / rect.height) * turfGridHeight);
+
+            // Brush radius on grid
+            const brushRadius = 5;
+
+            for (let dx = -brushRadius; dx <= brushRadius; dx++) {
+                for (let dy = -brushRadius; dy <= brushRadius; dy++) {
+                    const nx = gridX + dx;
+                    const ny = gridY + dy;
+
+                    // Apply splatter calculation
+                    if (nx >= 0 && nx < turfGridWidth && ny >= 0 && ny < turfGridHeight) {
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        // Natural splash noise probability
+                        if (dist <= brushRadius && (dist < brushRadius - 1 || Math.random() > 0.4)) {
+                            paintMatrix[nx][ny] = selectedTeamColor;
+                        }
+                    }
+                }
+            }
+
+            drawTurfMatrix();
+            calculateScores();
+        }
+
+        // Calculate and refresh scores
+        function calculateScores() {
+            let yellowCount = 0;
+            let purpleCount = 0;
+            const totalCells = turfGridWidth * turfGridHeight;
+
+            for (let x = 0; x < turfGridWidth; x++) {
+                for (let y = 0; y < turfGridHeight; y++) {
+                    if (paintMatrix[x][y] === COLOR_YELLOW) yellowCount++;
+                    if (paintMatrix[x][y] === COLOR_PURPLE) purpleCount++;
+                }
+            }
+
+            const pctYellow = ((yellowCount / totalCells) * 100).toFixed(1);
+            const pctPurple = ((purpleCount / totalCells) * 100).toFixed(1);
+
+            scoreYellow.innerText = pctYellow;
+            scorePurple.innerText = pctPurple;
+        }
+
+        /* -----------------------------------------
+         * Canvas Interactive Events
+         * ----------------------------------------- */
+        function getPointerPos(e) {
+            if (e.touches && e.touches.length > 0) {
+                return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }
+            return { x: e.clientX, y: e.clientY };
+        }
+
+        function handleStart(e) {
+            isPainting = true;
+            // Hide drawing guide hint on first touch
+            canvasHint.classList.add('opacity-0');
+            canvasHint.classList.add('pointer-events-none');
+            const pos = getPointerPos(e);
+            paintBrushAt(pos.x, pos.y);
+        }
+
+        function handleMove(e) {
+            if (!isPainting) return;
+            e.preventDefault(); // prevent scroll interference
+            const pos = getPointerPos(e);
+            paintBrushAt(pos.x, pos.y);
+        }
+
+        function handleEnd() {
+            isPainting = false;
+        }
+
+        // Setup drawing events
+        turfCanvas.addEventListener('mousedown', handleStart);
+        turfCanvas.addEventListener('mousemove', handleMove);
+        window.addEventListener('mouseup', handleEnd);
+
+        turfCanvas.addEventListener('touchstart', handleStart, { passive: false });
+        turfCanvas.addEventListener('touchmove', handleMove, { passive: false });
+        turfCanvas.addEventListener('touchend', handleEnd);
+
+        // Reset Turf War Game Matrix
+        btnResetPaint.addEventListener('click', () => {
+            initPaintMatrix();
+            drawTurfMatrix();
+            calculateScores();
+            // Show dynamic effect on button click
+            btnResetPaint.classList.add('scale-95');
+            setTimeout(() => btnResetPaint.classList.remove('scale-95'), 150);
+        });
+
+        // Team toggles
+        btnTeamYellow.addEventListener('click', () => {
+            selectedTeamColor = COLOR_YELLOW;
+            btnTeamYellow.className = "flex-1 py-2 rounded-xl font-bold text-sm bg-neonYellow text-darkCharcoal ring-4 ring-white transition-all transform scale-105";
+            btnTeamPurple.className = "flex-1 py-2 rounded-xl font-bold text-sm bg-deepPurple/50 hover:bg-deepPurple text-white transition-all";
+        });
+
+        btnTeamPurple.addEventListener('click', () => {
+            selectedTeamColor = COLOR_PURPLE;
+            btnTeamPurple.className = "flex-1 py-2 rounded-xl font-bold text-sm bg-deepPurple text-white ring-4 ring-white transition-all transform scale-105";
+            btnTeamYellow.className = "flex-1 py-2 rounded-xl font-bold text-sm bg-neonYellow/50 hover:bg-neonYellow text-darkCharcoal transition-all";
+        });
+
+
+        /* -----------------------------------------
+         * STREAMING_CHUNK:Configuring Form Change Actions (Human vs Squid)...
+         * ----------------------------------------- */
+        btnFormHuman.addEventListener('click', () => {
+            setFormState('human');
+        });
+
+        btnFormSquid.addEventListener('click', () => {
+            setFormState('squid');
+        });
+
+        function setFormState(state) {
+            // Reset classes
+            btnFormHuman.className = "flex-1 py-3 px-4 rounded-xl font-title text-sm md:text-lg flex items-center justify-center gap-2 transition-all text-gray-400 hover:text-white";
+            btnFormSquid.className = "flex-1 py-3 px-4 rounded-xl font-title text-sm md:text-lg flex items-center justify-center gap-2 transition-all text-gray-400 hover:text-white";
+
+            if (state === 'human') {
+                btnFormHuman.className = "flex-1 py-3 px-4 rounded-xl font-title text-sm md:text-lg flex items-center justify-center gap-2 transition-all bg-neonYellow text-darkCharcoal shadow-md";
+                
+                imgHuman.classList.remove('hidden');
+                imgSquid.classList.add('hidden');
+                
+                characterBgGlow.className = "absolute w-44 h-44 rounded-full bg-neonYellow/20 blur-2xl transition-all duration-500 scale-100";
+                
+                // Set text info
+                actionTitle.innerText = "인간 폼: 스타일리시 슈팅!";
+                actionDesc.innerText = "자이로 스코프 조작과 역동적인 컨트롤러 버튼을 활용하여 주변 땅과 적을 순식간에 아군 컬러로 사격 및 매끄럽게 제압합니다. 가장 기본적이고 스타일리시한 전투 방식입니다.";
+                statSpeed.innerText = "보통 (Normal)";
+                statAttack.innerText = "강력함 (Max)";
+                actionTip.innerText = "인간 상태에서는 적의 잉크 위에서 속도가 엄청나게 느려지고 피해를 입습니다!";
+                
+                // Colorize ink bubbles/particles
+                characterParticles.innerHTML = `
+                    <span class="w-3 h-3 rounded-full bg-neonYellow animate-bounce" style="animation-delay: 0.1s"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-neonYellow animate-bounce" style="animation-delay: 0.3s"></span>
+                    <span class="w-4 h-4 rounded-full bg-neonYellow animate-bounce" style="animation-delay: 0.2s"></span>
+                `;
+            } else {
+                btnFormSquid.className = "flex-1 py-3 px-4 rounded-xl font-title text-sm md:text-lg flex items-center justify-center gap-2 transition-all bg-deepPurple text-white shadow-md";
+                
+                imgHuman.classList.add('hidden');
+                imgSquid.classList.remove('hidden');
+                
+                characterBgGlow.className = "absolute w-44 h-44 rounded-full bg-deepPurple/30 blur-2xl transition-all duration-500 scale-125";
+                
+                // Set text info
+                actionTitle.innerText = "오징어 폼: 기동의 극치, 잉크 잠행!";
+                actionDesc.innerText = "우리 팀의 잉크 위에서 오징어로 변신하여 빠르게 헤엄쳐 다닐 수 있습니다. 보이지 않는 상태로 숨거나 적의 시야를 흔들며 높은 벽을 타 올라가는 변칙 기동을 수행해 보세요.";
+                statSpeed.innerText = "가장 빠름 (Hyper)";
+                statAttack.innerText = "잠행 중 사격 불가";
+                actionTip.innerText = "잉크 안에 들어가 있으면 소모되었던 메인 무기의 잉크 수조가 눈에 띄게 즉시 재충전됩니다!";
+                
+                // Colorize ink bubbles/particles
+                characterParticles.innerHTML = `
+                    <span class="w-3 h-3 rounded-full bg-deepPurple animate-bounce" style="animation-delay: 0.1s"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-deepPurple animate-bounce" style="animation-delay: 0.3s"></span>
+                    <span class="w-4 h-4 rounded-full bg-deepPurple animate-bounce" style="animation-delay: 0.2s"></span>
+                `;
+            }
+
+            // Simple micro-interaction: brief dynamic scale bounce on change
+            const container = document.getElementById('character-visual-container');
+            container.classList.add('scale-110');
+            setTimeout(() => {
+                container.classList.remove('scale-110');
+            }, 150);
+        }
+
+        /* -----------------------------------------
+         * STREAMING_CHUNK:Implementing Customizer Realtime Rendering Logic...
+         * ----------------------------------------- */
+        function updateFashionCustomizer() {
+            const headItem = GEAR_DATA.head[currentGear.head];
+            const clothesItem = GEAR_DATA.clothes[currentGear.clothes];
+            const shoesItem = GEAR_DATA.shoes[currentGear.shoes];
+
+            // Render characters fitting visual safely
+            const renderItem = (item, isClothes) => {
+                const sizeClass = isClothes ? "w-24 h-24" : "w-16 h-16";
+                const fontSize = isClothes ? "text-6xl" : "text-4xl";
+                return `<img src="${item.img}" class="${sizeClass} object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <span class="${fontSize} hidden">${item.emoji}</span>`;
+            };
+
+            fittedHead.innerHTML = renderItem(headItem, false);
+            fittedClothes.innerHTML = renderItem(clothesItem, true);
+            fittedShoes.innerHTML = renderItem(shoesItem, false);
+
+            // Brand information based on selection priorities
+            const chosenBrand = clothesItem.brand;
+            gearBrandName.innerText = chosenBrand;
+            gearBrandDesc.innerText = clothesItem.desc;
+            
+            // Set brand logo icons dynamically
+            if (chosenBrand.includes('아타리메')) {
+                gearBrandLogo.innerText = '🦑';
+            } else if (chosenBrand.includes('야코')) {
+                gearBrandLogo.innerText = '🦎';
+            } else if (chosenBrand.includes('록켄베르그')) {
+                gearBrandLogo.innerText = '🛡️';
+            } else if (chosenBrand.includes('잉크라인')) {
+                gearBrandLogo.innerText = '⛰️';
+            } else if (chosenBrand.includes('아미보')) {
+                gearBrandLogo.innerText = '👾';
+            } else {
+                gearBrandLogo.innerText = '⚡️';
+            }
+
+            // Skill specifications output
+            gearSkillIcon.innerText = clothesItem.skillIcon;
+            gearSkillName.innerText = clothesItem.skill;
+            gearSkillDesc.innerText = clothesItem.skillDesc;
+
+            // Highlight chosen buttons with active border style
+            document.querySelectorAll('.btn-gear-item').forEach(btn => {
+                const category = btn.getAttribute('data-category');
+                const idx = parseInt(btn.getAttribute('data-item'));
+                
+                if (currentGear[category] === idx) {
+                    btn.className = "btn-gear-item py-2 px-1 text-xs font-bold rounded-lg bg-deepPurple text-white ring-2 ring-neonYellow transition-all scale-105";
+                } else {
+                    btn.className = "btn-gear-item py-2 px-1 text-xs font-bold rounded-lg bg-inkBlack hover:bg-white/10 text-gray-400 transition-all";
+                }
+            });
+        }
+
+        // Attach event listeners to all fashion category item buttons
+        document.querySelectorAll('.btn-gear-item').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const category = e.target.getAttribute('data-category');
+                const idx = parseInt(e.target.getAttribute('data-item'));
+                currentGear[category] = idx;
+                updateFashionCustomizer();
+            });
+        });
+
+        // Mix & Match Random Coordinator button
+        btnGearRandom.addEventListener('click', () => {
+            currentGear.head = Math.floor(Math.random() * 3);
+            currentGear.clothes = Math.floor(Math.random() * 3);
+            currentGear.shoes = Math.floor(Math.random() * 3);
+            updateFashionCustomizer();
+
+            // Simple bouncy animation feedback on the model box
+            const previewBox = fittedClothes.parentElement;
+            previewBox.classList.add('scale-105');
+            setTimeout(() => previewBox.classList.remove('scale-105'), 200);
+        });
+
+        /* -----------------------------------------
+         * STREAMING_CHUNK:Configuring Trailer Click Playback & Global Splat click event...
+         * ----------------------------------------- */
+        videoOverlay.addEventListener('click', () => {
+            // Hide teaser card
+            videoOverlay.classList.add('opacity-0');
+            setTimeout(() => {
+                videoOverlay.classList.add('hidden');
+            }, 500);
+
+            // Load and auto-play YouTube Splatoon 3 official trailer
+            youtubeIframe.src = "https://www.youtube.com/embed/aiuIZN0KDFQ?autoplay=1";
+            youtubeIframe.classList.remove('hidden');
+        });
+
+        // Copy Shareable Link Helper
+        function copyShareLink() {
+            // Mock dummy link generator (normally page location)
+            const dummyLink = window.location.href;
+            
+            // Clipboard Copy API fallback via text area element to bypass sandbox/iframe restrictions
+            const textarea = document.createElement('textarea');
+            textarea.value = dummyLink;
+            textarea.style.position = 'fixed'; // Avoid scrolling to bottom
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                // Show floating visual toast notification success
+                const toast = document.getElementById('toast-message');
+                toast.classList.remove('opacity-0', 'translate-y-24');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-24');
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                }, 2500);
+            } catch (err) {
+                console.error('클립보드 복사 에러:', err);
+            }
+            
+            document.body.removeChild(textarea);
+        }
+
+        // Global ambient screen click-to-splat custom mechanic (요청하신 공식 이미지 2개 반영 + 색상 필터 염색 가공)
+        document.addEventListener('click', (e) => {
+            // 클릭한 요소가 상호작용 가능한 요소(버튼, 링크, 시뮬레이터 캔버스, 아이프레임 등)인 경우 무시
+            const excludeTags = ['BUTTON', 'A', 'CANVAS', 'I', 'IFRAME', 'INPUT', 'TEXTAREA'];
+            if (excludeTags.includes(e.target.tagName) || e.target.closest('button') || e.target.closest('a')) {
+                return;
+            }
+
+            // 요청해주신 두 가지의 공식 닌텐도 잉크 이미지 세트
+            const SPLAT_RESOURCES = [
+                'https://www.nintendo.com/kr/switch/av5ja/assets/images/customize/sp/buki/ink_1.png',
+                'https://www.nintendo.com/tw/switch/av5ja/assets/images/online/pc/ink/ink01.png'
+            ];
+
+            // 랜덤 이미지 및 랜덤 크기 설정
+            const randomImage = SPLAT_RESOURCES[Math.floor(Math.random() * SPLAT_RESOURCES.length)];
+            const color = Math.random() > 0.5 ? COLOR_YELLOW : COLOR_PURPLE;
+            const size = Math.floor(Math.random() * 120) + 70; // 70px ~ 190px 사이의 랜덤한 크기
+
+            // 잉크 방울 래퍼 엘리먼트 생성 (절대값 좌표로 스크롤에 맞게 바디에 직속 마운트)
+            const splat = document.createElement('div');
+            splat.style.position = 'absolute';
+            splat.style.pointerEvents = 'none';
+            splat.style.zIndex = '5';
+            splat.style.width = `${size}px`;
+            splat.style.height = `${size}px`;
+            splat.style.left = `${e.pageX - size/2}px`;
+            splat.style.top = `${e.pageY - size/2}px`;
+            
+            // 등장 및 소멸 애니메이션 전환 스타일 설정
+            splat.style.transition = 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s ease-out';
+            splat.style.transform = `rotate(${Math.floor(Math.random() * 360)}deg) scale(0)`;
+            splat.style.opacity = '0.9';
+
+            // CORS에 구애받지 않도록 <img> 엘리먼트를 동적으로 로드
+            const img = document.createElement('img');
+            img.src = randomImage;
+            img.className = 'w-full h-full object-contain';
+            img.style.pointerEvents = 'none';
+
+            // 고급 CSS 필터 체이닝 연산으로 원본 이미지를 네온 옐로우 혹은 딥 퍼플 색상으로 실시간 완벽 염색! (CORS 에러 100% 회피)
+            if (color === COLOR_YELLOW) {
+                img.style.filter = "brightness(0) saturate(100%) invert(93%) sepia(35%) saturate(4975%) hue-rotate(33deg) brightness(108%) contrast(107%)";
+            } else {
+                img.style.filter = "brightness(0) saturate(100%) invert(12%) sepia(100%) saturate(6343%) hue-rotate(262deg) brightness(92%) contrast(145%)";
+            }
+
+            // 고정밀도 오프라인 벡터 백업 데이터 (네트워크 또는 도메인 차단 시 즉시 활성화)
+            const SVG_SPLAT_1 = `<svg viewBox="0 0 100 100" fill="${color}" class="w-full h-full"><path d="M50,15 C40,12 33,22 28,28 C22,34 10,32 12,42 C14,52 26,50 30,58 C34,66 22,78 32,82 C42,86 48,72 55,75 C62,78 68,90 76,82 C84,74 74,64 78,55 C82,46 92,42 88,32 C84,22 74,28 68,22 C62,16 60,18 50,15 Z M25,20 C27,20 27,22 25,22 C23,22 23,20 25,20 Z M75,25 C77,25 77,27 75,27 C73,27 73,25 75,25 Z M80,75 C82,75 82,77 80,77 C78,77 78,75 80,75 Z M20,70 C22,70 22,72 20,72 C18,72 18,70 20,70 Z" /></svg>`;
+            const SVG_SPLAT_2 = `<svg viewBox="0 0 100 100" fill="${color}" class="w-full h-full"><path d="M52,12 C43,10 39,23 32,22 C25,21 16,12 11,18 C6,24 18,34 16,42 C14,50 4,53 6,62 C8,71 22,65 28,73 C34,81 32,92 41,90 C50,88 49,74 58,76 C67,78 74,86 80,80 C86,74 76,66 82,58 C88,50 96,44 92,35 C88,26 77,32 72,25 C67,18 61,14 52,12 Z" /></svg>`;
+
+            img.onerror = () => {
+                // 이미지 자원이 혹시 만에 하나 네트워크에서 403 차단되어 깨지면 사전에 내장된 정밀 벡터 SVG로 즉시 교체
+                splat.innerHTML = (Math.random() > 0.5) ? SVG_SPLAT_1 : SVG_SPLAT_2;
+            };
+
+            splat.appendChild(img);
+            document.body.appendChild(splat);
+
+            // 트리거: 마운트 직후 팡 하고 나타나는 바운스 연출
+            setTimeout(() => {
+                splat.style.transform = `rotate(${Math.floor(Math.random() * 360)}deg) scale(1)`;
+            }, 20);
+
+            // 약 4초 동안 유지되다 스무스하게 증발
+            setTimeout(() => {
+                splat.style.opacity = '0';
+                splat.style.transform += ' scale(1.1)';
+                setTimeout(() => {
+                    splat.remove();
+                }, 500);
+            }, 4000);
+        });
+
+        /* -----------------------------------------
+         * STREAMING_CHUNK:Running Onload Bootstraps...
+         * ----------------------------------------- */
+        window.addEventListener('load', () => {
+            initPaintMatrix();
+            initCanvas();
+            updateFashionCustomizer();
+        });
+
+        // Make canvas adaptive on viewport resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                initCanvas();
+            }, 250);
+        });
+    </script>
+</body>
+</html>
