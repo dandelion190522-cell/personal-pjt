@@ -1105,22 +1105,31 @@
 
         // Global ambient screen click-to-splat custom mechanic (요청하신 공식 이미지 2개 반영 + 색상 필터 염색 가공)
         document.addEventListener('click', (e) => {
-            // 클릭한 요소가 상호작용 가능한 요소(버튼, 링크, 시뮬레이터 캔버스, 아이프레임 등)인 경우 무시
-            const excludeTags = ['BUTTON', 'A', 'CANVAS', 'I', 'IFRAME', 'INPUT', 'TEXTAREA'];
-            if (excludeTags.includes(e.target.tagName) || e.target.closest('button') || e.target.closest('a')) {
-                return;
-            }
+    // 1. 모바일(가로 768px 미만)이면 함수를 즉시 종료 (클릭 효과 실행 안 됨)
+    if (window.innerWidth < 768) {
+        return;
+    }
 
-            // 요청해주신 두 가지의 공식 닌텐도 잉크 이미지 세트
-            const SPLAT_RESOURCES = [
-                'https://www.nintendo.com/kr/switch/av5ja/assets/images/customize/sp/buki/ink_1.png',
-                'https://www.nintendo.com/tw/switch/av5ja/assets/images/online/pc/ink/ink01.png'
-            ];
+    // 2. 클릭한 요소가 상호작용 요소인지 확인 (PC에서만 실행)
+    const excludeTags = ['BUTTON', 'A', 'CANVAS', 'I', 'IFRAME', 'INPUT', 'TEXTAREA'];
+    if (excludeTags.includes(e.target.tagName) || e.target.closest('button') || e.target.closest('a')) {
+        return;
+    }
 
-            // 랜덤 이미지 및 랜덤 크기 설정
-            const randomImage = SPLAT_RESOURCES[Math.floor(Math.random() * SPLAT_RESOURCES.length)];
-            const color = Math.random() > 0.5 ? COLOR_YELLOW : COLOR_PURPLE;
-            const size = Math.floor(Math.random() * 120) + 70; // 70px ~ 190px 사이의 랜덤한 크기
+    // 3. PC 전용 사이즈 및 리소스 설정
+    const SPLAT_RESOURCES = [
+        'https://www.nintendo.com/kr/switch/av5ja/assets/images/customize/sp/buki/ink_1.png',
+        'https://www.nintendo.com/tw/switch/av5ja/assets/images/online/pc/ink/ink01.png'
+    ];
+
+    const randomImage = SPLAT_RESOURCES[Math.floor(Math.random() * SPLAT_RESOURCES.length)];
+    const color = Math.random() > 0.5 ? COLOR_YELLOW : COLOR_PURPLE;
+    
+    // PC에서만 사용되는 크기 정의
+    const size = Math.floor(Math.random() * 120) + 70; 
+
+    // ... 이후에 splat 요소를 생성하고 body에 추가하는 로직이 이어지면 됩니다.
+
 
             // 잉크 방울 래퍼 엘리먼트 생성 (절대값 좌표로 스크롤에 맞게 바디에 직속 마운트)
             const splat = document.createElement('div');
